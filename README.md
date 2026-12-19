@@ -308,18 +308,29 @@ Cleanup targets: `make clean-results` (logs), `make clean-timing-profiles`, `mak
 ## Repository layout
 
 ```
-src/
-  types.rs, data_loader.rs, lib.rs   hand-written core: data types, CSV/config loading, module wiring
-  circuits/, bin/                    generated circuits and binaries (step 4; gitignored)
-sable-generator/                     circuit code generator (Python + Jinja2 templates)
-rule-generator/                      dataset generators (step 3)
-rulesets/                            git submodule: the rulesets repository
-  configs/                           pipeline definitions
-  gigaflow/                          source rulesets and traffic (Gigaflow, ASPLOS'25)
-  updates/, generated/               generated datasets (step 3; gitignored in the submodule)
-get_sable_timing.py                  TTU extraction from the profiles
-show_pipeline.py                     pipeline DAG rendering
-results/, timing-profiles/, pipeline-dots/   outputs (gitignored)
+sable/
+├── src/                            # Rust crate
+│   ├── types.rs                    # Data types
+│   ├── data_loader.rs              # CSV and config loading
+│   ├── lib.rs                      # Module wiring
+│   ├── circuits/                   # Generated circuits (step 4; gitignored)
+│   └── bin/                        # Generated binary entry points (step 4; gitignored)
+├── sable-generator/                # Circuit code generator (Python and Jinja2 templates)
+├── rule-generator/                 # Dataset generators (step 3)
+├── rulesets/                       # Submodule: rulesets, traffic and pipeline configurations
+│   ├── configs/                    # Pipeline definitions
+│   ├── gigaflow/                   # Source rulesets and traffic (Gigaflow, ASPLOS '25)
+│   ├── updates/                    # Update and base rulesets (step 3; gitignored)
+│   └── generated/                  # Per-table CSVs and traffic (step 3; gitignored)
+├── results/                        # Run and timing logs (gitignored)
+├── timing-profiles/                # Timing profiles (gitignored)
+├── pipeline-dots/                  # Pipeline DAG renderings (gitignored)
+├── assets/                         # Logo
+├── .claude/                        # Agent skills (.agents/ links here)
+├── get_sable_timing.py             # TTU extraction from the profiles
+├── show_pipeline.py                # Pipeline DAG rendering
+├── utils.py                        # Config loading shared by the Python tools
+└── README.md, CLAUDE.md, LICENSE, Makefile, Cargo.toml, Cargo.lock, environment.yml
 ```
 
 ## Reference

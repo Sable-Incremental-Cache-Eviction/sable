@@ -46,12 +46,15 @@ individual configs (no `set -e`), so check the output rather than the exit code.
 ## What comes out
 
 ```
-rulesets/updates/<pipe>/<pattern>/{base,add,delete}_ruleset.ovs   (~83 MB total)
-rulesets/generated/<pipe>/<pattern>/
-    traffic.csv                               100k packets (50k for cache_size_50K)
-    base_ruleset/{t<N>_wc<M>.csv, per_table_wcs.csv}
-    add_ruleset/{t<N>_wc<M>.csv, per_table_wcs.csv}
-                                                                  (~515 MB total)
+rulesets/
+├── updates/<pipe>/<pattern>/               # ~83 MB total
+│   └── {base,add,delete}_ruleset.ovs
+└── generated/<pipe>/<pattern>/             # ~515 MB total
+    ├── traffic.csv                         # 100k packets (50k for cache_size_50K)
+    ├── base_ruleset/
+    │   └── {t<N>_wc<M>.csv, per_table_wcs.csv}
+    └── add_ruleset/
+        └── {t<N>_wc<M>.csv, per_table_wcs.csv}
 ```
 
 `per_table_wcs.csv` (`table,wildcard,rules,fields`) is the pivotal artifact: it

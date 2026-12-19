@@ -55,13 +55,14 @@ in `Cargo.toml`. `build.rs` handles the first, cargo auto-discovery the second.
 ## Generator layout
 
 ```
-sable-generator/
-  sable_gen.py           entry point for one (config, pattern)
-  sable_gen_all.py       loops every pattern in a config
-  sable_circuit_gen.py   builds the circuit fn
-  sable_main_gen.py      builds main()
-  templates/*.j2         Jinja2 sources
-utils.py                 parse_yml_config + get_circuit_configuration
+sable/
+├── sable-generator/
+│   ├── sable_gen.py                # Entry point for one (config, pattern)
+│   ├── sable_gen_all.py            # Loops every pattern in a config
+│   ├── sable_circuit_gen.py        # Builds the circuit fn
+│   ├── sable_main_gen.py           # Builds main()
+│   └── templates/*.j2              # Jinja2 sources
+└── utils.py                        # parse_yml_config + get_circuit_configuration
 ```
 
 `utils.get_circuit_configuration` merges the base and add rulesets' wildcard

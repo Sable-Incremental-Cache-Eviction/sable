@@ -96,29 +96,28 @@ Each YAML config defines the pipeline's table topology (`tables`, `dag_adjacency
 ## Code Architecture
 
 ```
-src/
-  types.rs          — core data types: Rule, Packet, Match, Action, etc. (all derive the traits that Feldera's DBSP requires)
-  data_loader.rs    — Config/Args structs (serde YAML), CSV readers for rules and traffic
-  lib.rs            — re-exports circuits module (auto-included via build.rs at compile time)
-  circuits/         — auto-generated circuit implementations built on Feldera's DBSP (snake_case filenames)
-  bin/              — auto-generated binary entry points (kebab-case, one per config+pattern)
-
-sable-generator/    — Python code generator (Jinja2 templates → Rust)
-  sable_gen.py      — generates one circuit + bin for a single config+pattern
-  sable_gen_all.py  — generates all patterns for a config
-  sable_circuit_gen.py  — circuit build_* function generation
-  sable_main_gen.py     — main() function generation
-
-rule-generator/     — Python tools for processing Gigaflow rulesets into Sable CSV format
-rulesets/           — git submodule (the rulesets repository)
-  configs/          — YAML pipeline definitions (the source of truth)
-  gigaflow/         — raw Gigaflow ASPLOS'25 rulesets (input)
-  generated/        — converted CSVs for rules + traffic (gitignored)
-  updates/          — split update/base rulesets (gitignored)
-
-build.rs            — scans src/circuits/ at build time, emits pub mod declarations into OUT_DIR
-environment.yml     — conda spec for the `sable` env
-rust-toolchain.toml — pins Rust 1.83.0 for this repo only
+sable/
+├── src/
+│   ├── types.rs                    # Core data types: Rule, Packet, Match, Action, etc. (all derive the traits that Feldera's DBSP requires)
+│   ├── data_loader.rs              # Config/Args structs (serde YAML), CSV readers for rules and traffic
+│   ├── lib.rs                      # Re-exports the circuits module (auto-included via build.rs at compile time)
+│   ├── circuits/                   # Auto-generated circuit implementations built on Feldera's DBSP (snake_case filenames)
+│   └── bin/                        # Auto-generated binary entry points (kebab-case, one per config+pattern)
+├── sable-generator/                # Python code generator (Jinja2 templates → Rust)
+│   ├── sable_gen.py                # Generates one circuit + bin for a single config+pattern
+│   ├── sable_gen_all.py            # Generates all patterns for a config
+│   ├── sable_circuit_gen.py        # Circuit build_* function generation
+│   ├── sable_main_gen.py           # main() function generation
+│   └── templates/                  # Jinja2 templates
+├── rule-generator/                 # Python tools for processing Gigaflow rulesets into Sable CSV format
+├── rulesets/                       # Git submodule (the rulesets repository)
+│   ├── configs/                    # YAML pipeline definitions (the source of truth)
+│   ├── gigaflow/                   # Raw Gigaflow ASPLOS '25 rulesets (input)
+│   ├── generated/                  # Converted CSVs for rules + traffic (gitignored)
+│   └── updates/                    # Split update/base rulesets (gitignored)
+├── build.rs                        # Scans src/circuits/ at build time, emits pub mod declarations into OUT_DIR
+├── environment.yml                 # Conda spec for the `sable` env
+└── rust-toolchain.toml             # Pins Rust 1.83.0 for this repo only
 ```
 
 Circuit files are snake_case because `build.rs` turns filenames into Rust module names; binaries are kebab-case because cargo derives `--bin` targets from filenames. Nothing needs hand-registration in `lib.rs` or `Cargo.toml`.
