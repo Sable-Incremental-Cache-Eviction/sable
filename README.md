@@ -14,7 +14,7 @@ We verified all steps on the following machine and report the corresponding runt
 
 | | |
 |---|---|
-| CPU | Intel Xeon Gold 6530, 32 vCPUs (2 sockets × 16 cores) |
+| CPU | Intel Xeon Gold 6530, 32 cores (2 sockets × 16 cores) |
 | Memory | 128 GB |
 | OS | Ubuntu 22.04.5 LTS, Linux 5.15 |
 | Toolchain | Rust 1.83.0, GCC 11.4.0, conda with Python 3.10 |
@@ -320,6 +320,20 @@ rulesets/                            git submodule: the rulesets repository
 get_sable_timing.py                  TTU extraction from the profiles
 show_pipeline.py                     pipeline DAG rendering
 results/, timing-profiles/, pipeline-dots/   outputs (gitignored)
+```
+
+## Reference
+
+Please cite this paper when using Sable:
+
+```bibtex
+@inproceedings{zulfiqar2027sable,
+title = {{Incremental Cache Eviction for Modern vSwitches}},
+author = {Zulfiqar, Annus and Pfaff, Ben and Antichi, Gianni and Shahbaz, Muhammad},
+booktitle = {Proceedings of the 24th USENIX Symposium on Networked Systems Design and Implementation},
+year = {2027},
+publisher = {USENIX Association},
+}
 ```
 
 ## License
