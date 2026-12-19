@@ -5,9 +5,9 @@
 # Sable
 
 Sable supports real-time rule updates in Open vSwitch (OVS) using Incremental View Maintenance (IVM).
-It uses Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)) to implement the IVM operators: for each OpenFlow pipeline, Sable builds a circuit that processes only the *delta* of a rule update (the inserted or deleted rules) instead of recomputing the full forwarding state, and uses it to find the cached megaflows that an update invalidates.
+It uses Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)) to implement the IVM operators. For each OpenFlow pipeline, Sable builds a circuit that processes only the *delta* of a rule update (the inserted or deleted rules) instead of recomputing the full forwarding state, and uses it to find the cached megaflows that an update invalidates.
 
-This README takes you from a fresh Linux machine to a full set of results. Run the steps in order; each one uses the output of the previous one.
+Run the steps below in order; each one uses the output of the previous one. After installation, the full workflow takes about 45 minutes and 4 GB of disk on a 32-core machine.
 
 ## Pipelines and update patterns
 
@@ -25,28 +25,13 @@ An **update pattern** says which rules of a pipeline are updated: how many, in w
 
 | `update_pattern` | Kind | What it is |
 |---|---|---|
-| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end scenarios | five realistic update scenarios |
+| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end scenarios | the five scenarios in the paper's end-to-end evaluation |
 | `benchmark_2percent`, `benchmark_4percent`, `benchmark_6percent`, `benchmark_8percent`, `benchmark_10percent` | update-size benchmark | updates of 2–10% of the pipeline's rules |
 | `benchmark_cache_size_50K` | cache-size benchmark | a 10%-sized update set with 50K packets of traffic instead of 100K |
 
-`ovn-logical-switch` also has `benchmark_skipped_tables_0`, `_1`, `_2`, `_3` and `_5` (traversal benchmark): the same number of updates applied at different tables of the pipeline.
+`ovn-logical-switch` also has `benchmark_skipped_tables_0`, `_1`, `_2`, `_3` and `_5` for the traversal benchmark, which applies the same number of updates at different tables of the pipeline.
 
 That makes 60 `(config, update_pattern)` pairs. Each pattern's size, target table and selection strategy are in its config. All random choices are seeded (`params.seed: 2025`), so the datasets are the same on every machine.
-
-## What you will run
-
-| Step | What it does | Time and space (32-core machine) |
-|---|---|---|
-| 1. Install prerequisites | system packages, Rust, conda | a few minutes |
-| 2. Clone and set up | repository + Python environment | ~1 min, 0.5 GB |
-| 3. Generate datasets | update sets, per-table rulesets, traffic | ~1–2 min, 0.6 GB |
-| 4. Generate the circuits | one Rust circuit + binary per pair | ~1 min |
-| 5. Build | compile all 60 binaries | ~3 min, 2.5 GB (+0.2 GB Feldera download) |
-| 6. End-to-end scenarios | run + timing profile, 25 pairs | ~15 min |
-| 7. Benchmarks | run + timing profile, 35 pairs | ~25 min |
-| 8. Read the results | | |
-
-Most of the time in steps 6 and 7 goes to extracting the timings from the saved profiles (20–55 s per run); the runs themselves take a few seconds each.
 
 ## 1. Install prerequisites
 
@@ -94,7 +79,7 @@ If you already have Miniconda or Anaconda, you can use it instead (`source <your
 git clone https://github.com/Sable-Incremental-Cache-Eviction/sable.git
 cd sable
 
-conda env create -f environment.yml    # creates the "sable" environment
+conda env create -f environment.yml    # creates the "sable" environment (about a minute, 0.5 GB)
 conda activate sable
 ```
 
@@ -107,7 +92,7 @@ python -c "import yaml, box, jinja2, pydot, yaspin; print('python ok')"
 dot -V                           # graphviz
 ```
 
-**In every new terminal**, activate the environment and work from the repository root before running any command below:
+In every new terminal, activate the environment and work from the repository root before running any command below:
 
 ```bash
 source "$HOME/miniforge3/etc/profile.d/conda.sh"   # or your conda installation
@@ -116,11 +101,11 @@ conda activate sable
 cd /path/to/sable
 ```
 
-All `make` and `cargo` commands must run from the repository root: the binaries resolve the dataset paths in the configs relative to the working directory.
+All `make` and `cargo` commands must run from the repository root, because the binaries resolve the dataset paths in the configs relative to the working directory.
 
 ## 3. Generate the datasets
 
-Datasets are generated, not committed. For each pipeline and update pattern this selects the update rules, writes the base ruleset and the update rulesets, converts them into the per-table CSVs the circuits read, and converts the traffic trace.
+The repository does not include the datasets. For each pipeline and update pattern, this step selects the update rules, writes the base ruleset and the update rulesets, converts them into the per-table CSVs the circuits read, and converts the traffic trace. All pipelines take about 1–2 minutes and 0.6 GB.
 
 **One pipeline** (all its patterns):
 
@@ -162,7 +147,7 @@ make sable-generate-code config=pisces-l2l3-acl update_pattern=security
 make sable-generate-code-full-configuration config=pisces-l2l3-acl
 ```
 
-**All pipelines** (60 circuits and binaries):
+**All pipelines** (60 circuits and binaries, about a minute):
 
 ```bash
 make sable-generate-code-all-configs
@@ -176,13 +161,13 @@ Regenerate after changing a config or a template. `make clean-sable-code` delete
 cargo build --release
 ```
 
-This compiles all 60 binaries. On the first build cargo also downloads Feldera's DBSP, pinned in [Cargo.toml](Cargo.toml) to the `v0.47.0` commit (about 210 MB, cached in `~/.cargo/git/`), and about 440 crates; the committed [Cargo.lock](Cargo.lock) pins their versions. To build one binary only: `make build config=pisces-l2l3-acl update_pattern=security`.
+This compiles all 60 binaries in about 3 minutes and uses 2.5 GB in `target/`. On the first build cargo also downloads Feldera's DBSP, pinned in [Cargo.toml](Cargo.toml) to the `v0.47.0` commit (about 210 MB, cached in `~/.cargo/git/`), and about 440 crates; the committed [Cargo.lock](Cargo.lock) pins their versions. To build one binary only: `make build config=pisces-l2l3-acl update_pattern=security`.
 
 `make run` (next steps) also builds when needed, but its compiler output would then end up in the run log, so build first.
 
 ## 6. Run the end-to-end scenarios
 
-An experiment is two commands: `make run` loads the base ruleset and traffic, inserts the update rules, deletes them again, and saves a profile of the circuit after each step; `make sable-timing-profile` then extracts the time to update (TTU) from those profiles.
+An experiment is two commands: `make run` loads the base ruleset and traffic, inserts the update rules, deletes them again, and saves a profile of the circuit after each step; `make sable-timing-profile` then extracts the time to update (TTU) from those profiles. A run takes a few seconds; the timing extraction takes 20–55 seconds.
 
 **One pipeline, one scenario:**
 
@@ -191,7 +176,7 @@ make run config=pisces-l2l3-acl update_pattern=security                    # -> 
 make sable-timing-profile config=pisces-l2l3-acl update_pattern=security   # -> results/timing-pisces-l2l3-acl-security.log
 ```
 
-`make run` pipes its output through `tee`, so its exit code does not show failures: a complete run log ends with `Final circuit graph profile after delete updates saved to: ...`.
+`make run` pipes its output through `tee`, so its exit code does not show failures. A complete run log ends with `Final circuit graph profile after delete updates saved to: ...`.
 
 **One pipeline, all five scenarios:**
 
@@ -202,7 +187,7 @@ for pattern in security pruning recovery elasticity telemetry; do
 done
 ```
 
-**All pipelines, all five scenarios** (25 experiments):
+**All pipelines, all five scenarios** (25 experiments, about 15 minutes):
 
 ```bash
 for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
@@ -234,7 +219,7 @@ for pattern in benchmark_2percent benchmark_4percent benchmark_6percent benchmar
 done
 ```
 
-**All pipelines, update-size and cache-size benchmarks** (30 experiments):
+**All pipelines, update-size and cache-size benchmarks** (30 experiments, about 20 minutes):
 
 ```bash
 for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
@@ -271,7 +256,7 @@ Each experiment leaves two logs in `results/`:
   - `Time-to-Update (TTU) for insertions` / `for deletions` / `Average ...`: the full circuit.
   - the same three lines `... with early evictions`: the circuit up to the early-eviction table, which is when the invalidated megaflows are known.
 
-TTU depends on the hardware: compare timings only within one machine, and only from release builds. Megaflow counts depend only on the datasets.
+TTU depends on the hardware, so compare timings only within one machine and only from release builds. Megaflow counts depend only on the datasets.
 
 The companion [ggplots](https://github.com/Sable-Incremental-Cache-Eviction/ggplots) repository turns these logs into the paper's figures.
 

@@ -19,6 +19,7 @@ Detailed procedures live in `.claude/skills/`. Read the relevant one before acti
 | `sable-generate-datasets` | building `rulesets/updates/` + `rulesets/generated/`, seeding and determinism |
 | `sable-generate-circuits` | regenerating `src/circuits/` + `src/bin/` from templates |
 | `sable-run-experiments` | running the artifact, timing profiles, reading TTU |
+| `no-ai-slop` | editing prose (README, docs, skills) to remove AI-writing patterns; from [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop), MIT |
 
 ## Session preamble
 
