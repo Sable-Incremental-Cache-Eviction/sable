@@ -97,7 +97,7 @@ updates, not configured.
 
 ## Costs
 
-| | |
+| Step | Time |
 |---|---|
 | cold full build (60 bins) | ~90 s |
 | pisces run | ~15 s |

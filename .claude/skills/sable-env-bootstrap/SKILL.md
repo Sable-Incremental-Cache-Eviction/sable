@@ -112,7 +112,7 @@ A good run ends with `Final circuit graph profile after delete updates saved to:
 
 ## What is and is not in git
 
-| | |
+| Status | Files |
 |---|---|
 | committed | `Cargo.lock`; `rulesets/` as a submodule (configs and the Gigaflow inputs, 63 MB) |
 | gitignored | the generated `*.rs` in `src/bin/` and `src/circuits/`; everything in `rulesets/updates/` and `rulesets/generated/` (ignored by the submodule's own `.gitignore`), `results/`, `timing-profiles/` and `pipeline-dots/` (each of these directories is kept by a tracked `.gitkeep`); `target/` |

@@ -46,7 +46,7 @@ Always run make/cargo **from the repo root** — the Rust side resolves config p
 
 ## Environment
 
-| | |
+| Component | Setup |
 |---|---|
 | Feldera's DBSP | git dependency on [feldera/feldera](https://github.com/feldera/feldera) at the `v0.47.0` commit (`20d4ba570b29…`), fetched by cargo; the committed `Cargo.lock` is derived from Feldera's |
 | Python | conda env `sable` from `environment.yml` (conda-forge only) |

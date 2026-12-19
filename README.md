@@ -12,7 +12,7 @@ Each step below uses the output of the previous one, so run them in order. After
 
 We verified all steps on the following machine and report the corresponding runtimes below.
 
-| | |
+| Component | Specification |
 |---|---|
 | CPU | Intel Xeon Gold 6530 @ 2.1 GHz, 32 CPU cores (2 sockets × 16 cores) |
 | Memory | 128 GB |
