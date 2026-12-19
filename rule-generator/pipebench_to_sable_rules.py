@@ -466,7 +466,7 @@ def print_analysis_results(table_id_and_tuple_to_rules, tables_to_tuples_to_indi
 
 
 def partition_rules_by_tables(ruleset, output_dir, tables_to_tuples_to_indices=None):
-    print("OpenFlow Ruleset Wildcard Combination Analyzer (per-table)")
+    print("Openflow Ruleset Wildcard Combination Analyzer (per-table)")
     print("=" * 60)
     print()
 

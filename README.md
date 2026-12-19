@@ -4,7 +4,7 @@
 
 # Sable
 
-Sable supports real-time rule updates in Open vSwitch (OVS) using Incremental View Maintenance (IVM), implemented with Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)). For each OpenFlow pipeline, Sable builds a circuit that processes only the *delta* of a rule update (the inserted or deleted rules) instead of recomputing the full forwarding state, and uses it to find the cached megaflows that the update invalidates.
+Sable supports real-time rule updates in Open vSwitch (OVS) using Incremental View Maintenance (IVM), implemented with Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)). For each Openflow pipeline, Sable builds a circuit that processes only the *delta* of a rule update (the inserted or deleted rules) instead of recomputing the full forwarding state, and uses it to find the cached megaflows that the update invalidates.
 
 Each step below uses the output of the previous one, so run them in order. After installation, the full workflow takes about 45 minutes and 4 GB of disk.
 
@@ -21,13 +21,13 @@ We verified all steps on the following machine and report the corresponding runt
 
 ## Pipelines and update patterns
 
-Sable is evaluated on five OpenFlow pipelines built from the Gigaflow (ASPLOS'25) rulesets. The rulesets, traffic traces and pipeline configurations are in the [rulesets](https://github.com/Sable-Incremental-Cache-Eviction/rulesets) repository, which Sable includes as a git submodule at `rulesets/`. Each pipeline has a configuration in `rulesets/configs/`, whose file name is the `config` value in the commands below:
+Sable is evaluated on five Openflow pipelines built from the Gigaflow (ASPLOS'25) rulesets. The rulesets, traffic traces and pipeline configurations are in the [rulesets](https://github.com/Sable-Incremental-Cache-Eviction/rulesets) repository, which Sable includes as a git submodule at `rulesets/`. Each pipeline has a configuration in `rulesets/configs/`, whose file name is the `config` value in the commands below:
 
 | `config` | Pipeline | Tables |
 |---|---|---|
 | `pisces-l2l3-acl` | PISCES L2/L3 + ACL | 7 |
 | `cord-ofdpa` | CORD OF-DPA | 10 |
-| `openflow-ttp-l2l3-acl` | OpenFlow TTP L2/L3 + ACL | 8 |
+| `openflow-ttp-l2l3-acl` | Openflow TTP L2/L3 + ACL | 8 |
 | `antrea-ovs` | Antrea | 22 |
 | `ovn-logical-switch` | OVN logical switch | 30 |
 

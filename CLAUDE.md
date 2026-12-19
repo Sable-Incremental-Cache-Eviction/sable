@@ -4,7 +4,7 @@ This file provides guidance to coding agents (claude, codex, opencode, etc.) whe
 
 ## What Is Sable?
 
-Sable implements real-time OpenFlow rule updates in Open vSwitch (OVS) using **Incremental View Maintenance (IVM)** via Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)). The key idea: rather than recomputing the full forwarding state on each rule change, Sable maintains one circuit per pipeline, built on Feldera's DBSP, that processes only the *delta* — inserted or deleted rules — incrementally.
+Sable implements real-time Openflow rule updates in Open vSwitch (OVS) using **Incremental View Maintenance (IVM)** via Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)). The key idea: rather than recomputing the full forwarding state on each rule change, Sable maintains one circuit per pipeline, built on Feldera's DBSP, that processes only the *delta* — inserted or deleted rules — incrementally.
 
 ## Skills
 

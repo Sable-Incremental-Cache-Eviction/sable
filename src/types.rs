@@ -33,7 +33,7 @@ use size_of::SizeOf;
 pub const TCP_PROTO: u8 = 6;
 pub const UDP_PROTO: u8 = 17;
 
-/// Insertion and deletion weights for OpenFlow tables.
+/// Insertion and deletion weights for Openflow tables.
 pub const INSERT: ZWeight = 1;
 pub const DELETE: ZWeight = -1;
 
