@@ -1,0 +1,332 @@
+name: antrea-ovs
+table_count: 22 # number of tables
+cfg_count: 20 # number of control paths
+
+tables:
+  0: # Classifier
+    name: "Classifier"
+    fields: ["in_port"]
+    values:
+      in_port: ["p1"]
+  1: # Spoof Guard
+    name: "Spoof Guard"
+    fields: ["in_port", "dl_type", "dl_src", "nw_src"]
+    values:
+      in_port: ["p1"]
+  2: # ARP Responder
+    name: "ARP Responder"
+    fields: ["dl_type"]
+  3: # Service Hairpin
+    name: "Service Hairpin"
+    fields: ["dl_type", "nw_dst"]
+  4: # Conntrack
+    name: "Conntrack"
+    fields: ["dl_type"]
+  5: # Conntrack State
+    name: "Conntrack State"
+    fields: ["dl_type"]
+  6: # Session Affinity
+    name: "Session Affinity"
+    fields: []
+  7: # Service LB
+    name: "Service LB"
+    fields: ["nw_proto", "nw_dst", "tp_dst", "dl_type", "nw_src"]
+  8: # Endpoint DNAT
+    name: "Endpoint DNAT"
+    fields: ["dl_type"]
+  9: # Antrea Policy Egress Rule
+    name: "Antrea Policy Egress Rule"
+    fields: ["dl_type", "nw_src", "nw_dst", "tp_dst"]
+  10: # Egress Rule
+    name: "Egress Rule"
+    fields: ["dl_type", "nw_src", "nw_dst", "tp_dst"]
+  11: # Egress Default
+    name: "Egress Default"
+    fields: ["dl_type", "nw_src", "nw_dst"]
+    masks:
+      nw_dst: [24, 32]
+  12: # L3 Forwarding
+    name: "L3 Forwarding"
+    fields: ["dl_type", "nw_dst"]
+    masks:
+      nw_dst: [24, 32]
+  13: # SNAT
+    name: "SNAT"
+    fields: ["in_port", "dl_type"]
+    values:
+      in_port: ["p1"]
+  14: # L3 Decrement TTL
+    name: "L3 Decrement TTL"
+    fields: ["dl_type"]
+  15: # L2 Forwarding Calculation
+    name: "L2 Forwarding Calculation"
+    fields: ["dl_dst"]
+  16: # Antrea Policy Ingress Rule
+    name: "Antrea Policy Ingress Rule"
+    fields: ["dl_type", "nw_src", "tp_dst"]
+  17: # Ingress Rule
+    name: "Ingress Rule"
+    fields: ["dl_type", "nw_src", "tp_dst"]
+  18: # Ingress Default
+    name: "Ingress Default"
+    fields: ["dl_type", "nw_src", "tp_dst"]
+  19: # Conntrack Commit
+    name: "Conntrack Commit"
+    fields: ["dl_type"]
+  20: # Hairpin SNAT
+    name: "Hairpin SNAT"
+    fields: ["dl_type", "nw_src", "nw_dst"]
+  21: # L2 Forwarding Out
+    name: "L2 Forwarding Out"
+    fields: ["dl_type"]
+
+traversals:
+  - [0, 1, "p2"]
+  - [0, 1, 2, "p2"]
+  - [0, 1, 3, 4, 5, "p2"]
+  - [0, 1, 3, 4, 5, 6, "p2"]
+  - [0, 1, 3, 4, 5, 7, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 11, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 20, 21, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 15, 19, 20, 21, "p2"]
+  - [0, 1, 3, 4, 5, 7, 8, 9, 10, 12, 15, 19, 20, 21, "p2"]
+  - [0, 1, 3, 4, 5, 10, 11, "p2"]
+  - [0, 1, 3, 4, 5, 10, 12, 14, 15, 19, 20, 21, "p2"]
+  - [0, 1, 3, 4, 5, 10, 12, 14, 19, 20, 21, "p2"]
+  - [0, 3, 4, 5, "p2"]
+  - [0, 3, 4, 5, 6, "p2"]
+  - [0, 3, 4, 5, 7, "p2"]
+  - [0, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 20, 21, "p2"]
+  - [0, 3, 4, 5, 10, 11, 12, 14, 15, 16, 17, 18, "p2"]
+
+dag_adjacency:
+  0: [1, 3]
+  1: [2, "out"]
+  2: ["out"]
+  3: [4]
+  4: [5]
+  5: [6, 7, 10, "out"]
+  6: ["out"]
+  7: [8, "out"]
+  8: [9]
+  9: [10]
+  10: [11, 12]
+  11: [12, "out"]
+  12: [13, 14, 15]
+  13: [14, 15]
+  14: [15]
+  15: [16, 19]
+  16: [17]
+  17: [18, 19]
+  18: [19, "out"]
+  19: [20]
+  20: [21]
+  21: ["out"]
+
+update_strategies:
+  1:
+    description: "except for a few rules (output), resubmit always to table 3"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 3
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  3:
+    description: "resubmit always to table 4"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 4
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  7:
+    description: "except for a few rules (output), resubmit always to table 8"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 8
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  9:
+    description: "resubmit always to table 10"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 10
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  10:
+    description: "resubmit always to table 11 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 11
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  11:
+    description: "except for a few rules (output), resubmit always to table 12 is possible"
+    update_fractions: [0.001, 0.005]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 12
+      always: false
+    output_to:
+      port: 2
+      always: false
+
+  12:
+    description: "resubmit always to table 13 is possible"
+    update_fractions: [0.001, 0.005]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 13
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  15:
+    description: "resubmit always to table 16 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 16
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  16:
+    description: "resubmit always to table 17 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 17
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  17:
+    description: "resubmit always to table 18 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 18
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  18:
+    description: "output always to port 2"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table:
+      always: false
+    output_to:
+      port: 2
+      always: true
+
+  20:
+    description: "resubmit always to table 21"
+    update_fractions: [0.001, 0.005]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 21
+      always: true
+    output_to:
+      port: null
+      always: false
+
+update_patterns:
+  security:
+    size: 850
+    strategy: "resubmit_always"
+    table: 7
+  pruning:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 7
+  recovery:
+    size: 300
+    strategy: "resubmit_always"
+    table: 9
+  elasticity:
+    size: 110
+    strategy: "resubmit_always"
+    table: 9
+  telemetry:
+    size: 500
+    strategy: "resubmit_possible"
+    table: 16
+  benchmark_2percent:
+    size: 280
+    strategy: "resubmit_always"
+    table: 7
+  benchmark_4percent:
+    size: 560
+    strategy: "resubmit_always"
+    table: 7
+  benchmark_6percent:
+    size: 840
+    strategy: "resubmit_always"
+    table: 7
+  benchmark_8percent:
+    size: 1120
+    strategy: "resubmit_always"
+    table: 7
+  benchmark_10percent:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 7
+  benchmark_cache_size_50K:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 7
+
+params:
+  seed: 2025
+  # how much of the ruleset to keep as update set
+  # update fractions of rules in the pipeline: 0.1%, 0.5%, 1%, 5%, 10%
+  update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+  max_tables_to_update: 1 # maximum tables allowed to update at a time
+  openflow_ruleset:
+    path: "rulesets/gigaflow/low-locality/antrea/ovs/of2/10k"
+    ruleset_name: "clean_ruleset"
+    traffic_name: "ruleset"
+  jinja_templates_path: "sable-generator/templates"
+  build:
+    updates:
+      path: "rulesets/updates/antrea/ovs"
+    rules:
+      path: "rulesets/generated/antrea/ovs"
+    base_ruleset_name: "base_ruleset"
+    add_ruleset_name: "add_ruleset"
+    delete_ruleset_name: "delete_ruleset"
+    traffic_name: "traffic"
+    profiles:
+      path: "timing-profiles"
+      init: "sable_init"
+      insert: "sable_insert"
+      delete: "sable_delete"

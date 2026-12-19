@@ -1,0 +1,5 @@
+for rule in base_t{{ table_id }}_wc{{ wildcard_id }}_rules {
+    if let {{some_fields}} = {{rule_fields}} {
+        t{{ table_id }}_wc{{ wildcard_id }}_handle.push({{fields}}, (rule, INSERT));
+    }
+}

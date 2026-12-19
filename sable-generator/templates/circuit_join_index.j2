@@ -1,0 +1,11 @@
+let t{{ table_id }}_wc{{ wc_index }}_matches = t{{ table_id }}_packets_indexed_wc{{ wc_index }}.join_index(&t{{ table_id }}_wc{{ wc_index }}_rules, |_, packet, rule| {
+    once((
+        packet.id,
+        Match {
+            packet: *packet,
+            rule: *rule,
+            action: rule.action,
+            priority: rule.priority,
+        },
+    ))
+});

@@ -1,0 +1,19 @@
+pub fn build_{{ pipeline_name }}_circuit<F>(
+    circuit: &mut RootCircuit,
+    t{{ callback_table_id }}_callback: F,
+) -> Result<(
+    {{ circuit_in_outs}}
+)>
+where
+    F: Fn(&OrdZSet<Packet>) + 'static,
+{
+    {{ circuit_streams }}
+
+    {{ circuit_regions}}
+
+    {{ unified_circuit_output_handle }}
+
+    Ok((
+    {{ circuit_output_handles }}
+    ))
+}

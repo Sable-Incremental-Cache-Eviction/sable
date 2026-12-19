@@ -1,0 +1,369 @@
+name: ovn-logical-switch
+table_count: 30
+cfg_count: 23
+
+tables:
+  0: # Admission Control and Ingress Port Security - L2
+    name: "Admission Control and Ingress Port Security - L2"
+    fields: ["in_port", "dl_src"]
+    values:
+      in_port: ["p1"]
+  1: # Port Security - IP
+    name: "Port Security - IP"
+    fields: ["in_port", "dl_src", "nw_src"]
+    values:
+      in_port: ["p1"]
+  2: # Port Security - Neighbor Discovery
+    name: "Port Security - Neighbor Discovery"
+    fields: ["in_port", "dl_src"]
+    values:
+      in_port: ["p1"]
+  3: # Pre ACLs
+    name: "Pre ACLs"
+    fields: []
+  4: # Pre LB
+    name: "Pre LB"
+    fields: ["dl_type", "nw_dst", "dl_src"]
+  5: # Pre Stateful
+    name: "Pre Stateful"
+    fields: []
+  6: # ACL
+    name: "ACL"
+    fields: ["dl_dst"]
+  7: # QoS Marking
+    name: "QoS Marking"
+    fields: []
+  8: # QoS Meter
+    name: "QoS Meter"
+    fields: []
+  9: # LB
+    name: "LB"
+    fields: []
+  10: # Stateful
+    name: "Stateful"
+    fields: ["nw_dst", "tp_dst", "dl_type"]
+  11: # Pre Hairpin
+    name: "Pre Hairpin"
+    fields: []
+  12: # Hairpin
+    name: "Hairpin"
+    fields: []
+  13: # ARP ND Responder
+    name: "ARP ND Responder"
+    fields: ["in_port"]
+    values:
+      in_port: ["p1"]
+  14: # DHCP Option Processing
+    name: "DHCP Option Processing"
+    fields: ["tp_src", "tp_dst", "nw_proto"]
+  15: # DHCP Responses
+    name: "DHCP Responses"
+    fields: ["tp_dst", "tp_src", "nw_proto"]
+  16: # DNS Lookup
+    name: "DNS Lookup"
+    fields: ["tp_dst"]
+  17: # DNS Response
+    name: "DNS Response"
+    fields: ["tp_dst"]
+  18: # External Ports
+    name: "External Ports"
+    fields: ["in_port", "dl_src"]
+    values:
+      in_port: ["p1"]
+  19: # Destination Lookup
+    name: "Destination Lookup"
+    fields: ["dl_src", "dl_dst"]
+  20: # Pre-LB
+    name: "Pre-LB"
+    fields: ["dl_src"]
+  21: # Pre-ACL
+    name: "Pre-ACL"
+    fields: []
+  22: # Pre-Stateful
+    name: "Pre-Stateful"
+    fields: []
+  23: # LB
+    name: "LB"
+    fields: []
+  24: # ACL
+    name: "ACL"
+    fields: ["dl_dst", "tp_dst", "dl_src"]
+  25: # QoS Marking
+    name: "QoS Marking"
+    fields: []
+  26: # QoS Meter
+    name: "QoS Meter"
+    fields: []
+  27: # Stateful
+    name: "Stateful"
+    fields: ["nw_dst", "tp_dst", "dl_type"]
+  28: # Port Security - IP
+    name: "Port Security - IP"
+    fields: ["in_port", "dl_src", "nw_src", "dl_dst", "nw_dst"]
+    values:
+      in_port: ["p1"]
+  29: # Port Security - L2
+    name: "Port Security - L2"
+    fields: ["in_port", "dl_src", "dl_dst"]
+    values:
+      in_port: ["p1"]
+
+traversals:
+  - [0, "p2"]
+  - [0, 1, "p2"]
+  - [0, 1, 2, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 5, 6, "p2"]
+  - [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, "p2"]
+  - [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, "p2"]
+
+dag_adjacency:
+  0: [1, "out"]
+  1: [2, "out"]
+  2: [3, "out"]
+  3: [4, 5]
+  4: [5]
+  5: [6, 9]
+  6: [7, "out"]
+  7: [8]
+  8: [9]
+  9: [10]
+  10: [11]
+  11: [12]
+  12: [13]
+  13: [14, "out"]
+  14: [15]
+  15: [16, "out"]
+  16: [17]
+  17: [18, "out"]
+  18: [19, "out"]
+  19: [20, "out"]
+  20: [21]
+  21: [22, 24]
+  22: [23]
+  23: [24]
+  24: [25, "out"]
+  25: [26]
+  26: [27]
+  27: [28]
+  28: [29, "out"]
+  29: ["out"]
+
+update_strategies:
+  1:
+    description: "except a few rules (output), resubmit always to table 2"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 2
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  4:
+    description: "resubmit always to table 5"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 5
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  6:
+    description: "except for a few rules (output), resubmit always to table 7"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 7
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  10:
+    description: "resubmit always to table 11"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 11
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  14:
+    description: "resubmit always to table 15"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 15
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  15:
+    description: "except for a few rules (output), resubmit always to table 16"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 16
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  16:
+    description: "resubmit always to table 17"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 17
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  17:
+    description: "except for a few rules (output), resubmit always to table 18"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 18
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  19:
+    description: "except for a few rules (output), resubmit always to table 20"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 20
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  29:
+    description: "output always to port 2"
+    update_fractions: [0.001, 0.005, 0.01]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table:
+      always: false
+    output_to:
+      port: 2
+      always: true
+
+update_patterns:
+  security:
+    size: 1740
+    strategy: "resubmit_always"
+    table: 6
+  pruning:
+    size: 2900
+    strategy: "resubmit_always"
+    table: 10
+  recovery:
+    size: 300
+    strategy: "resubmit_always"
+    table: 16
+  elasticity:
+    size: 110
+    strategy: "resubmit_always"
+    table: 16
+  telemetry:
+    size: 500
+    strategy: "resubmit_always"
+    table: 16
+  benchmark_2percent:
+    size: 580
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_4percent:
+    size: 1160
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_6percent:
+    size: 1740
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_8percent:
+    size: 2320
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_10percent:
+    size: 2900
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_cache_size_50K:
+    size: 2900
+    strategy: "resubmit_always"
+    table: 10
+  benchmark_skipped_tables_0:
+    size: 1700 # should be 1740 but we get errors when generating updates
+    strategy: "resubmit_always"
+    table: 14
+  benchmark_skipped_tables_1:
+    size: 1700 # should be 1740 but we get errors when generating updates
+    strategy: "resubmit_always"
+    table: 15
+  benchmark_skipped_tables_2:
+    size: 1700 # should be 1740 but we get errors when generating updates
+    strategy: "resubmit_always"
+    table: 16
+  benchmark_skipped_tables_3:
+    size: 1700 # should be 1740 but we get errors when generating updates
+    strategy: "resubmit_always"
+    table: 17
+  benchmark_skipped_tables_5:
+    size: 1700 # should be 1740 but we get errors when generating updates
+    strategy: "resubmit_always"
+    table: 19
+
+params:
+  seed: 2025
+  # how much of the ruleset to keep as update set
+  # update fractions of rules in the pipeline: 0.1%, 0.05%, 1%, 5%, 10%
+  update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+  max_tables_to_update: 1 # maximum tables allowed to update at a time
+  openflow_ruleset:
+    path: "rulesets/gigaflow/low-locality/ovn/logical-switch/of2/10k"
+    ruleset_name: "clean_ruleset"
+    traffic_name: "ruleset"
+  jinja_templates_path: "sable-generator/templates"
+  build:
+    updates:
+      path: "rulesets/updates/ovn/logical-switch"
+    rules:
+      path: "rulesets/generated/ovn/logical-switch"
+    base_ruleset_name: "base_ruleset"
+    add_ruleset_name: "add_ruleset"
+    delete_ruleset_name: "delete_ruleset"
+    traffic_name: "traffic"
+    profiles:
+      path: "timing-profiles"
+      init: "sable_init"
+      insert: "sable_insert"
+      delete: "sable_delete"

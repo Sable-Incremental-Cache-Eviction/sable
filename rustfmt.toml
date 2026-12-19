@@ -1,0 +1,36 @@
+# =======================
+# Sable Project Rustfmt
+# =======================
+# Channel: nightly
+# Goal: readable multiline chaining, wide functional pipelines, and wrapped comments.
+
+edition = "2021"
+newline_style = "Unix"
+use_small_heuristics = "Max"
+indent_style = "Block"
+tab_spaces = 4
+max_width = 100
+
+# --- Method chain formatting ---
+# Force each `.method()` to start on its own line
+chain_width = 0
+# Force multiline layout for short chained expressions
+force_multiline_blocks = true
+
+# --- Comments & documentation ---
+wrap_comments = true
+comment_width = 100
+normalize_doc_attributes = true
+format_code_in_doc_comments = true
+
+# --- Imports and modules ---
+reorder_imports = true
+reorder_modules = true
+group_imports = "StdExternalCrate"
+
+# --- Misc style choices ---
+use_field_init_shorthand = false
+match_block_trailing_comma = true
+imports_granularity = "Item"
+space_before_colon = false
+space_after_colon = true

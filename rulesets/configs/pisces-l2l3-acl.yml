@@ -1,0 +1,154 @@
+name: pisces-l2l3-acl
+table_count: 7
+cfg_count: 2
+
+tables:
+  0: # VLAN Ingress
+    name: "VLAN Ingress"
+    fields: ["in_port"]
+    values:
+      in_port: ["p1"]
+  1: # MAC Learning
+    name: "MAC Learning"
+    fields: ["dl_src"]
+  2: # Routable
+    name: "Routable"
+    fields: ["dl_src", "dl_dst"]
+  3: # Routing
+    name: "Routing"
+    fields: ["nw_dst"]
+    masks:
+      nw_dst: [16, 24, 32]
+  4: # Switching
+    name: "Switching"
+    fields: ["dl_dst"]
+  5: # ACL
+    name: "ACL"
+    fields: ["nw_src", "nw_dst", "nw_proto", "tp_src", "tp_dst"]
+  6: # VLAN Egress
+    name: "VLAN Egress"
+    fields: []
+
+traversals:
+  - [0, 1, 2, 3, 4, 5, 6, "p2"]
+  - [0, 1, 2, 4, 5, 6, "p2"]
+
+dag_adjacency:
+  0: [1]
+  1: [2]
+  2: [3, 4]
+  3: [4]
+  4: [5]
+  5: [6]
+  6: ["out"]
+
+update_strategies:
+  2:
+    description: "resubmit always to table 3 is possible"
+    # how much of this table's rules can be updated based on ruleset size
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 3
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  3:
+    description: "all IP/32 rules are also covered by shorter prefixes and resubmit always to table 4"
+    prefixes_covered_by_fallback: [32]
+    resubmit_to:
+      table: 4
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  4:
+    description: "resubmit always to table 5"
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 5
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  5:
+    description: "resubmit always to table 6"
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 6
+      always: true
+    output_to:
+      port: null
+      always: false
+
+update_patterns:
+  security:
+    size: 850
+    strategy: "resubmit_always"
+    table: 4
+  pruning:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 4
+  recovery:
+    size: 300
+    strategy: "resubmit_always"
+    table: 4
+  elasticity:
+    size: 110
+    strategy: "resubmit_always"
+    table: 5
+  telemetry:
+    size: 500
+    strategy: "resubmit_always"
+    table: 5
+  benchmark_2percent:
+    size: 280
+    strategy: "resubmit_always"
+    table: 4
+  benchmark_4percent:
+    size: 560
+    strategy: "resubmit_always"
+    table: 4
+  benchmark_6percent:
+    size: 840
+    strategy: "resubmit_always"
+    table: 4
+  benchmark_8percent:
+    size: 1120
+    strategy: "resubmit_always"
+    table: 4
+  benchmark_10percent:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 4
+  benchmark_cache_size_50K:
+    size: 1400
+    strategy: "resubmit_always"
+    table: 4
+
+params:
+  seed: 2025
+  max_tables_to_update: 1 # maximum tables allowed to update at a time
+  openflow_ruleset:
+    path: "rulesets/gigaflow/low-locality/pisces/l2l3-acl/of2/10k"
+    ruleset_name: "clean_ruleset"
+    traffic_name: "ruleset"
+  jinja_templates_path: "sable-generator/templates"
+  build:
+    updates:
+      path: "rulesets/updates/pisces/l2l3-acl"
+    rules:
+      path: "rulesets/generated/pisces/l2l3-acl"
+    base_ruleset_name: "base_ruleset"
+    add_ruleset_name: "add_ruleset"
+    delete_ruleset_name: "delete_ruleset"
+    traffic_name: "traffic"
+    profiles:
+      path: "timing-profiles"
+      init: "sable_init"
+      insert: "sable_insert"
+      delete: "sable_delete"

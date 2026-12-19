@@ -1,0 +1,3 @@
+let t{{ table_id }}_updated_packets_to_output = t{{ table_id }}_matches_to_output.map(|m| {
+    m.packet
+});

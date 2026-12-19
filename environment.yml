@@ -1,0 +1,22 @@
+# Conda environment for Sable's Python tooling (rule generation, circuit code
+# generation, timing-profile analysis).
+#
+#   conda env create -f environment.yml    # creates env named "sable"
+#   conda activate sable
+#
+# Every package comes from conda-forge. `nodefaults` asks conda not to add
+# Anaconda's "defaults" channels, but some conda versions add them anyway, and
+# then conda may require accepting Anaconda's Terms of Service. Miniforge (see
+# the README, step 1.3) has no "defaults" channels and avoids the question.
+name: sable
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.10
+  - pyyaml        # rulesets/configs/*.yml parsing
+  - python-box    # utils.parse_yml_config -> Box(...)
+  - jinja2        # sable-generator/templates/*.j2
+  - pydot         # get_sable_timing.py: parses the .dot profiles from Feldera's DBSP
+  - yaspin        # get_sable_timing.py: progress spinner
+  - graphviz      # provides the `dot` binary for `make show-pipeline`

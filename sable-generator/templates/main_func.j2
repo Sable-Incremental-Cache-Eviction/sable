@@ -1,0 +1,220 @@
+fn main() -> Result<()> {
+    let args = Args::parse();
+    let config = load_config(args.config).unwrap();
+    let update_pattern = args.update_pattern;
+    println!("Working with update pattern: {}", update_pattern);
+
+    let ruleset_dir = format!(
+        "{}/{}",
+        config
+            .params
+            .build
+            .rules
+            .path,
+        update_pattern
+    );
+    let base_ruleset_dir = format!(
+        "{}/{}",
+        ruleset_dir,
+        config
+            .params
+            .build
+            .base_ruleset_name
+    );
+    let update_ruleset_dir = format!(
+        "{}/{}",
+        ruleset_dir,
+        config
+            .params
+            .build
+            .add_ruleset_name
+    );
+    let traffic_path = format!("{}/traffic.csv", ruleset_dir);
+    let profiles_path = &config
+        .params
+        .build
+        .profiles
+        .path;
+    let sable_init_profile_path = profiles_path
+        .join(&config.name)
+        .join(update_pattern.clone())
+        .join(
+            &config
+                .params
+                .build
+                .profiles
+                .init,
+        );
+    let sable_insert_profile_path = profiles_path
+        .join(&config.name)
+        .join(update_pattern.clone())
+        .join(
+            &config
+                .params
+                .build
+                .profiles
+                .insert,
+        );
+    let sable_delete_profile_path = profiles_path
+        .join(&config.name)
+        .join(update_pattern.clone())
+        .join(
+            &config
+                .params
+                .build
+                .profiles
+                .delete,
+        );
+    // delete existing profiles if they are already populated
+    if sable_init_profile_path.exists() {
+        remove_dir_all(
+            &sable_init_profile_path
+                .parent()
+                .unwrap(),
+        )?;
+    }
+    create_dir_all(
+        &sable_init_profile_path
+            .parent()
+            .unwrap(),
+    )?;
+
+    {{ ruleset_path_declarations }}
+
+    println!("Loading rulesets from {}", base_ruleset_dir);
+    println!("Loading traffic from {}", traffic_path);
+
+    // load the base rulesets
+    {{ load_base_rulesets }}
+
+    // updates go with update to metata as table_id action
+    {{ load_update_rulesets}}
+
+    println!(
+        "────────────────────────────────────────────────────────────────────────────────────"
+    );
+    {{ print_base_rulesets_counts }}
+    println!(
+        "────────────────────────────────────────────────────────────────────────────────────"
+    );
+    {{ print_update_rulesets_counts }}
+    println!(
+        "────────────────────────────────────────────────────────────────────────────────────"
+    );
+    let traffic = read_traffic_from_csv(&traffic_path)?;
+    println!("Loaded {:>6} traffic packet(s)", traffic.len());
+
+    // Define callback function for T{{ callback_table_id }} output
+    let t{{ callback_table_id }}_callback = |batch: &OrdZSet<Packet>| {
+        print_timing_info("T{{ callback_table_id }}_EARLY_EVICTION");
+        println!(
+            "------------------------------------------------------------------------------------"
+        );
+        println!(">>> Early Eviction: T{{ callback_table_id }} output callback triggered! Batch size: {}", batch.len());
+        // You can add any custom logic here
+        // for (packet, (), weight) in batch.iter() {
+        //     if weight > 0 {
+        //         println!("  Packet {} processed by T{{ callback_table_id }}", packet.id);
+        //     }
+        // }
+        println!(
+            "------------------------------------------------------------------------------------"
+        );
+    };
+
+    // Build unified circuit with runtime
+    let (
+        mut dbsp_handle,
+        (
+            {{ circuit_handles }}
+        ),
+    ) = Runtime::init_circuit(
+        1, // number of worker threads
+        move |circuit: &mut RootCircuit| build_{{ pipeline_name }}_circuit(circuit, t{{ callback_table_id }}_callback),
+    )?;
+
+    // Enable CPU profiling for detailed performance metrics
+    dbsp_handle.enable_cpu_profiler()?;
+
+    // Feed all base rules
+    {{ base_ruleset_feeders }}
+
+    // Feed traffic into T0
+    for packet in traffic {
+        t0_packet_handle.push(packet, INSERT);
+    }
+
+    // Single step triggers whole pipeline because it's one circuit
+    print_timing_info("BASE_RULESET_STEP_START");
+    let start_time = Instant::now();
+    println!("Stepping unified circuit (T0→T{{ last_table_id }})");
+    dbsp_handle.step()?;
+    let duration = start_time.elapsed();
+    print_timing_info("BASE_RULESET_STEP_COMPLETE");
+    println!("Time taken for base ruleset step in unified circuit (T0→T{{ last_table_id }}) = {:.2?}", duration);
+
+    // Output metrics: what are the total Megaflows generated from base rules?
+    let unified_circuit_output = unified_circuit_output_handle.consolidate();
+    println!("Number of megaflows in the output = {:?}", unified_circuit_output.len());
+
+    // Get initial graph profile and save to project directory
+    dbsp_handle.dump_profile(&sable_init_profile_path)?;
+    println!("Initial circuit graph profile saved to: {}", &sable_init_profile_path.display());
+
+    /* feed updates */
+    // Insertion updates to T{{ callback_table_id }}
+    println!("Feeding insertion updates to the Openflow pipeline -- Table {{ callback_table_id }}");
+    {{ update_ruleset_insert_feeders }}
+
+    print_timing_info("T{{ callback_table_id }}_INSERT_STEP_START");
+    println!("Stepping unified circuit after T{{ callback_table_id }} insert updates");
+    let start_time = Instant::now();
+    dbsp_handle.step()?;
+    let duration = start_time.elapsed();
+    print_timing_info("T{{ callback_table_id }}_INSERT_STEP_COMPLETE");
+    println!("Time taken for T{{ callback_table_id }} insert updates step in unified circuit (T0→T{{ last_table_id }}) = {:.2?}", duration);
+
+    let unified_circuit_output_insert = unified_circuit_output_handle.consolidate();
+    println!(
+        "[Unified] Number of megaflow updates after rule insertions = {:?}",
+        unified_circuit_output_insert.len()
+    );
+    let t{{ callback_table_id }}_output_insert = t{{ callback_table_id }}_output_handle.consolidate();
+    println!("[Early Exit] Number of megaflow updates after rule insertions = {:?}", t{{ callback_table_id }}_output_insert.len());
+
+    // Get profile after insert updates and save to file
+    dbsp_handle.dump_profile(&sable_insert_profile_path)?;
+    println!(
+        "Circuit graph profile after insert updates saved to: {}",
+        sable_insert_profile_path.display()
+    );
+
+    // Deletion updates to T{{ callback_table_id }}
+    println!("Feeding deletion updates to the Openflow pipeline -- Table {{ callback_table_id }}");
+    {{ update_ruleset_delete_feeders }}
+
+    print_timing_info("T{{ callback_table_id }}_DELETE_STEP_START");
+    println!("Stepping unified circuit after T{{ callback_table_id }} delete updates");
+    let start_time = Instant::now();
+    dbsp_handle.step()?;
+    let duration = start_time.elapsed();
+    print_timing_info("T{{ callback_table_id }}_DELETE_STEP_COMPLETE");
+    println!("Time taken for T{{ callback_table_id }} delete updates step in unified circuit (T0→T{{ last_table_id }}) = {:.2?}", duration);
+
+    let unified_circuit_output_delete = unified_circuit_output_handle.consolidate();
+    println!(
+        "[Unified] Number of megaflow updates after rule deletions = {:?}",
+        unified_circuit_output_delete.len()
+    );
+    let t{{ callback_table_id }}_output_delete = t{{ callback_table_id }}_output_handle.consolidate();
+    println!("[Early Exit] Number of megaflow updates after rule deletions = {:?}", t{{ callback_table_id }}_output_delete.len() );
+
+    // Get final profile after delete updates and save to file
+    dbsp_handle.dump_profile(&sable_delete_profile_path)?;
+    println!(
+        "Final circuit graph profile after delete updates saved to: {}",
+        sable_delete_profile_path.display()
+    );
+
+    Ok(())
+}

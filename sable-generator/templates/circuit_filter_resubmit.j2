@@ -1,0 +1,7 @@
+let t{{ table_id }}_matches_to_t{{ next_table_id }} = t{{ table_id }}_best_matches.filter(|m| {
+    matches!(
+        m.action
+            .action,
+        ActionType::Resubmit { table_id: {{ next_table_id }} }
+    )
+});

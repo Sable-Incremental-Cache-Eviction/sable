@@ -1,0 +1,18 @@
+// Global time tracking
+static LAST_TIMESTAMP: Mutex<Option<Instant>> = Mutex::new(None);
+
+fn print_timing_info(context: &str) {
+    let now = Instant::now();
+    let mut last_time = LAST_TIMESTAMP
+        .lock()
+        .unwrap();
+    // println!("🕐 [{}] Current time: {:?}", context, now);
+    if let Some(last) = *last_time {
+        let duration = now.duration_since(last);
+        let duration_ms = duration.as_secs_f64() * 1000.0;
+        println!("⏱️ [{}] Time since last step: {:.2}ms", context, duration_ms);
+    } else {
+        println!("⏱️ [{}] First timing measurement", context);
+    }
+    *last_time = Some(now);
+}

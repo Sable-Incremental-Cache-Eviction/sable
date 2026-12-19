@@ -1,0 +1,30 @@
+// ===============================
+// Table {{ table_id }} (T{{ table_id }})
+// ===============================
+let (
+    {{ table_output_handles }}
+) = circuit.region("table: T{{ table_id }}", || {
+    {{ table_packet_streams }}
+    
+    // join indices for each tuple's equi-join operator
+    {{ table_join_indices }}
+
+    // union all matches to get all matches for the table
+    {{ table_join_union }}
+
+    // group matches by packet id; reindex to bring priorities outside for sorting
+    let t{{ table_id }}_ranked_matches = t{{ table_id }}_all_matches
+        .map_index(|(packet_id, matched)| (*packet_id, (matched.priority, *matched)));
+    
+    // select highest priority match for each packet id and reindex
+    let t{{ table_id }}_best_matches = t{{ table_id }}_ranked_matches
+        .topk_desc(1)
+        .map(|(_packet_id, (_priority, matched))| *matched);
+    
+    {{ table_filter_resubmit }}
+
+    // Apply actions and convert to packets
+    {{ table_apply_actions }}
+
+    {{ table_outputs }}
+});

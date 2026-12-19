@@ -1,0 +1,6 @@
+# Feldera's DBSP 0.47 (crates/dbsp) does not build on Rust 1.70: its Cargo.lock is v4
+# (needs cargo >= 1.78) and its transitive deps pull in edition-2024 crates.
+# Feldera's CI for DBSP pins 1.83.0, so this project pins it too. The pin applies to
+# this repository only; the machine-wide `rustup default` is left untouched.
+[toolchain]
+channel = "1.83.0"

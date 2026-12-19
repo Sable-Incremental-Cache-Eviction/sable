@@ -1,0 +1,4 @@
+// Attach callback to T{{ callback_table_id }} output stream
+t{{ callback_table_id }}_updated_packets.inspect(move |batch| {
+    t{{ callback_table_id }}_callback(batch);
+});

@@ -1,0 +1,10 @@
+let t{{ table_id }}_updated_packets = t{{ table_id }}_best_matches.map(|m| {
+    let mut p = m.packet;
+    if let Some(ActionType::UpdateMetadata { value }) = m
+        .action
+        .update_metadata
+    {
+        p.metadata = value;
+    }
+    p
+});

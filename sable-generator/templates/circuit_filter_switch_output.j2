@@ -1,0 +1,7 @@
+let t{{ table_id }}_matches_to_output = t{{ table_id }}_best_matches.filter(|m| {
+    matches!(
+        m.action
+            .action,
+        ActionType::Output { port: SwitchPort { port: {{ output_port }} } }
+    )
+});

@@ -1,0 +1,10 @@
+let t{{ table_id }}_updated_packets_to_t{{ next_table_id }} = t{{ table_id }}_matches_to_t{{ next_table_id }}.map(|m| {
+    let mut p = m.packet;
+    if let Some(ActionType::UpdateMetadata { value }) = m
+        .action
+        .update_metadata
+    {
+        p.metadata = value;
+    }
+    p
+});

@@ -1,0 +1,186 @@
+name: cord-ofdpa
+table_count: 10
+cfg_count: 5
+
+tables:
+  0: # Ingress Port
+    name: "Ingress Port"
+    fields: ["in_port"]
+    values:
+      in_port: ["p1"]
+  1: # VLAN
+    name: "VLAN"
+    fields: ["dl_type"]
+  2: # VLAN 1
+    name: "VLAN 1"
+    fields: ["dl_type"]
+  3: # TMAC
+    name: "TMAC"
+    fields: ["dl_type", "dl_dst"]
+  4: # Unicast Routing
+    name: "Unicast Routing"
+    fields: ["nw_dst"]
+    masks:
+      nw_dst: [24, 32]
+  5: # Multicast Routing
+    name: "Multicast Routing"
+    fields: ["nw_dst"]
+  6: # MPLS0
+    name: "MPLS0"
+    fields: []
+  7: # MPLS1
+    name: "MPLS1"
+    fields: []
+  8: # Bridging
+    name: "Bridging"
+    fields: ["dl_dst"]
+  9: # Policy ACL
+    name: "Policy ACL"
+    fields: ["nw_proto", "nw_src", "nw_dst", "tp_src", "tp_dst"]
+
+traversals:
+  - [0, 1, 2, 6, 9, "p2"]
+  - [0, 1, 3, 4, 9, "p2"]
+  - [0, 1, 3, 5, 9, "p2"]
+  - [0, 1, 3, 7, 9, "p2"]
+  - [0, 1, 3, 8, 9, "p2"]
+
+dag_adjacency:
+  0: [1]
+  1: [2, 3]
+  2: [6]
+  3: [4, 5, 7, 8]
+  4: [9]
+  5: [9]
+  6: [9]
+  7: [9]
+  8: [9]
+  9: ["out"]
+
+update_strategies:
+  3:
+    description: "resubmit always to table 4 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 4
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  4:
+    description: "all IP/32 rules are also covered by shorter prefixes and resubmit always to table 9"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: [32]
+    resubmit_to:
+      table: 9
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  5:
+    description: "resubmit always to table 9"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 9
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  8:
+    description: "resubmit always to table 9"
+    update_fractions: [0.001, 0.005]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 9
+      always: true
+    output_to:
+      port: null
+      always: false
+
+  9:
+    description: "output always to port 2"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table:
+      always: false
+    output_to:
+      port: 2
+      always: true
+
+update_patterns:
+  security:
+    size: 580
+    strategy: "resubmit_possible"
+    table: 3
+  pruning:
+    size: 970
+    strategy: "resubmit_always"
+    table: 8
+  recovery:
+    size: 300
+    strategy: "resubmit_always"
+    table: 8
+  elasticity:
+    size: 110
+    strategy: "resubmit_always"
+    table: 8
+  telemetry:
+    size: 500
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_2percent:
+    size: 194
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_4percent:
+    size: 388
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_6percent:
+    size: 582
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_8percent:
+    size: 776
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_10percent:
+    size: 970
+    strategy: "resubmit_always"
+    table: 8
+  benchmark_cache_size_50K:
+    size: 970
+    strategy: "resubmit_always"
+    table: 8
+
+params:
+  seed: 2025
+  # how much of the ruleset to keep as update set
+  # update fractions of rules in the pipeline: 0.1%, 0.05%, 1%, 5%, 10%
+  update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+  max_tables_to_update: 1 # maximum tables allowed to update at a time
+  openflow_ruleset:
+    path: "rulesets/gigaflow/low-locality/cord/ofdpa/of2/10k"
+    ruleset_name: "clean_ruleset"
+    traffic_name: "ruleset"
+  jinja_templates_path: "sable-generator/templates"
+  build:
+    updates:
+      path: "rulesets/updates/cord/ofdpa"
+    rules:
+      path: "rulesets/generated/cord/ofdpa"
+    base_ruleset_name: "base_ruleset"
+    add_ruleset_name: "add_ruleset"
+    delete_ruleset_name: "delete_ruleset"
+    traffic_name: "traffic"
+    profiles:
+      path: "timing-profiles"
+      init: "sable_init"
+      insert: "sable_insert"
+      delete: "sable_delete"

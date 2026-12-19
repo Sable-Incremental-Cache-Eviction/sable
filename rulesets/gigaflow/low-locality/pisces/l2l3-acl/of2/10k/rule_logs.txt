@@ -1,0 +1,13 @@
+{0: [set()],
+ 1: [set(), {'dl_src'}],
+ 2: [{'dl_dst'}, set(), {'dl_src'}],
+ 3: [{'nw_dst'}, set()],
+ 4: [{'dl_dst'}, set()],
+ 5: [{'nw_src', 'nw_dst', 'tp_dst', 'tp_src'},
+     {'nw_proto', 'nw_dst', 'tp_dst'},
+     {'nw_dst', 'tp_dst', 'tp_src'},
+     {'nw_src', 'nw_dst', 'nw_proto'},
+     {'nw_src', 'nw_dst'},
+     {'nw_src', 'nw_proto'},
+     set()],
+ 6: [set()]}

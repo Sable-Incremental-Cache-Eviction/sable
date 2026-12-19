@@ -1,0 +1,186 @@
+name: openflow-ttp-l2l3-acl
+table_count: 8 # number of tables
+cfg_count: 11 # number of control paths
+
+tables:
+  0: # Control frame
+    name: "Control frame"
+    fields: ["dl_dst", "dl_type"]
+  1: # Ingress VLAN
+    name: "Ingress VLAN"
+    fields: ["in_port"]
+    values:
+      in_port: ["p1"]
+  2: # MAC Learning
+    name: "MAC Learning"
+    fields: ["dl_src", "in_port"]
+    values:
+      in_port: ["p1"]
+  3: # ACL
+    name: "ACL"
+    fields: ["nw_src", "nw_dst", "nw_proto", "tp_src", "tp_dst"]
+  4: # L2
+    name: "L2"
+    fields: ["dl_dst"]
+  5: # Protocol Filter
+    name: "Protocol Filter"
+    fields: ["dl_type", "dl_dst"]
+  6: # IPv4
+    name: "IPv4"
+    fields: ["nw_dst"]
+    masks:
+      nw_dst: [16, 24, 32]
+  7: # IPv6
+    name: "IPv6"
+    fields: []
+
+traversals:
+  - [0, "p2"]
+  - [0, 1, 2, 3, 4, "p2"]
+  - [0, 1, 2, 3, 4, 5, "p2"]
+  - [0, 1, 2, 3, 4, 5, 6, "p2"]
+  - [0, 1, 2, 3, 4, 5, 7, "p2"]
+  - [0, 1, 2, 3, 5, "p2"]
+  - [0, 1, 2, 3, 5, 6, "p2"]
+  - [0, 1, 2, 3, 5, 7, "p2"]
+  - [0, 1, 2, 5, "p2"]
+  - [0, 1, 2, 5, 6, "p2"]
+  - [0, 1, 2, 5, 7, "p2"]
+
+dag_adjacency:
+  0: [1, "out"]
+  1: [2]
+  2: [3, 5]
+  3: [4, 5]
+  4: [5, "out"]
+  5: [6, 7, "out"]
+  6: ["out"]
+  7: ["out"]
+
+update_strategies:
+  0:
+    description: "except for a few rules (output), resubmit always to table 1"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 1
+      always: true
+    output_to:
+      port: 2
+      always: false
+
+  3:
+    description: "resubmit always to table 5 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 5
+      always: false
+    output_to:
+      port: null
+      always: false
+
+  4:
+    description: "except for a few rules (output), resubmit always to table 5 is possible"
+    update_fractions: [0.001, 0.005, 0.01, 0.05]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 5
+      always: false
+    output_to:
+      port: 2
+      always: false
+
+  5:
+    description: "except for a few rules (output), resubmit always to table 7 is possible"
+    update_fractions: [0.001, 0.005, 0.01]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 7
+      always: false
+    output_to:
+      port: 2
+      always: false
+
+  6:
+    description: "except for a few rules (output), resubmit always to table 7 is possible"
+    update_fractions: [0.001]
+    prefixes_covered_by_fallback: []
+    resubmit_to:
+      table: 7
+      always: false
+    output_to:
+      port: 2
+      always: false
+
+update_patterns:
+  security:
+    size: 800
+    strategy: "resubmit_possible"
+    table: 5
+  pruning:
+    size: 1200 # should be 1340 but total rules in this table are just 1252
+    strategy: "resubmit_possible"
+    table: 5
+  recovery:
+    size: 300
+    strategy: "resubmit_possible"
+    table: 5
+  elasticity:
+    size: 110
+    strategy: "resubmit_possible"
+    table: 5
+  telemetry:
+    size: 500
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_2percent:
+    size: 240
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_4percent:
+    size: 480
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_6percent:
+    size: 720
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_8percent:
+    size: 960
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_10percent:
+    size: 1200 # should be 1340 but total rules in this table are just 1252
+    strategy: "resubmit_possible"
+    table: 5
+  benchmark_cache_size_50K:
+    size: 1200 # should be 1340 but total rules in this table are just 1252
+    strategy: "resubmit_possible"
+    table: 5
+
+params:
+  seed: 2025
+  # how much of the ruleset to keep as update set
+  # update fractions of rules in the pipeline: 0.1%, 0.05%, 1%, 5%, 10%
+  update_fractions: [0.001, 0.005, 0.01, 0.05, 0.1]
+  max_tables_to_update: 1 # maximum tables allowed to update at a time
+  openflow_ruleset:
+    path: "rulesets/gigaflow/low-locality/openflow-ttp/l2l3-acl/of2/10k"
+    ruleset_name: "clean_ruleset"
+    traffic_name: "ruleset"
+  jinja_templates_path: "sable-generator/templates"
+  build:
+    updates:
+      path: "rulesets/updates/openflow-ttp/l2l3-acl"
+    rules:
+      path: "rulesets/generated/openflow-ttp/l2l3-acl"
+    base_ruleset_name: "base_ruleset"
+    add_ruleset_name: "add_ruleset"
+    delete_ruleset_name: "delete_ruleset"
+    traffic_name: "traffic"
+    profiles:
+      path: "timing-profiles"
+      init: "sable_init"
+      insert: "sable_insert"
+      delete: "sable_delete"
