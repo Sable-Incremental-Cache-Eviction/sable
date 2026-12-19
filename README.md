@@ -7,7 +7,20 @@
 Sable supports real-time rule updates in Open vSwitch (OVS) using Incremental View Maintenance (IVM).
 It uses Feldera's [DBSP](https://github.com/feldera/feldera) ([paper](https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf)) to implement the IVM operators. For each OpenFlow pipeline, Sable builds a circuit that processes only the *delta* of a rule update (the inserted or deleted rules) instead of recomputing the full forwarding state, and uses it to find the cached megaflows that an update invalidates.
 
-Run the steps below in order; each one uses the output of the previous one. After installation, the full workflow takes about 45 minutes and 4 GB of disk on a 32-core machine.
+Run the steps below in order; each one uses the output of the previous one. After installation, the full workflow takes about 45 minutes and 4 GB of disk on the machine below.
+
+## Tested environment
+
+We ran and verified every step of this README on this machine; the times given below come from it.
+
+| | |
+|---|---|
+| Machine | KVM virtual machine |
+| CPU | Intel Xeon Gold 6530, 32 vCPUs (2 sockets × 16 cores) |
+| Memory | 128 GB |
+| Disk | 491 GB |
+| OS | Ubuntu 22.04.5 LTS, Linux 5.15 |
+| Toolchain | Rust 1.83.0, GCC 11.4.0, conda with Python 3.10 |
 
 ## Pipelines and update patterns
 
@@ -35,7 +48,7 @@ That makes 60 `(config, update_pattern)` pairs. Each pattern's size, target tabl
 
 ## 1. Install prerequisites
 
-Tested on Ubuntu 22.04 (x86_64). Other Linux distributions work with their equivalent packages.
+These steps were tested on Ubuntu 22.04 (see [Tested environment](#tested-environment)). Other Linux distributions work with their equivalent packages.
 
 ### 1.1 System packages
 
