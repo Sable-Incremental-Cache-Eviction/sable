@@ -35,7 +35,7 @@ An **update pattern** specifies which rules of a pipeline are updated: how many,
 
 | `update_pattern` | Kind | Description |
 |---|---|---|
-| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end evaluation | the five update scenarios of the paper's end-to-end evaluation |
+| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end evaluation | the five update patterns of the paper's end-to-end evaluation |
 | `benchmark_2percent`, `benchmark_4percent`, `benchmark_6percent`, `benchmark_8percent`, `benchmark_10percent` | update-size benchmark | updates of 2–10% of the pipeline's rules |
 | `benchmark_cache_size_50K` | cache-size benchmark | a 10%-sized update set with 50K packets of traffic instead of 100K |
 
