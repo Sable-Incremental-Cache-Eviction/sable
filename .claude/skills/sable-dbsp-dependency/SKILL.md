@@ -40,7 +40,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo build --release --locked      # --locked fails if Cargo.lock would need changes
 ```
 
-A cold build compiles roughly 440 crates including actix, hyper, reqwest and
+A cold build compiles roughly 360 crates including actix, hyper, reqwest and
 tokio — Feldera's DBSP pulls in a large dependency graph even though Sable uses
 only its circuit API. This is expected, not a misconfiguration.
 

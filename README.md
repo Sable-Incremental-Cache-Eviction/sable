@@ -97,7 +97,7 @@ For an existing clone, fetch the submodule with `git submodule update --init`.
 Create the Python environment:
 
 ```bash
-conda env create -f environment.yml    # creates the "sable" environment (about a minute, 0.5 GB)
+conda env create -f environment.yml    # creates the "sable" environment (about a minute, 0.3 GB)
 conda activate sable
 ```
 
@@ -180,7 +180,7 @@ Regenerate the code after changing a config or a template. `make clean-sable-cod
 cargo build --release
 ```
 
-This compiles all 60 binaries in about 3 minutes and uses 2.5 GB in `target/`. The first build also downloads Feldera's DBSP, pinned in [Cargo.toml](Cargo.toml) to the `v0.47.0` commit (about 210 MB, cached in `~/.cargo/git/`), and about 440 crates, whose versions the committed [Cargo.lock](Cargo.lock) pins. To build a single binary, run `make build config=pisces-l2l3-acl update_pattern=security`.
+This compiles all 60 binaries in about 3 minutes and uses 2.5 GB in `target/`. The first build also downloads Feldera's DBSP, pinned in [Cargo.toml](Cargo.toml) to the `v0.47.0` commit (about 210 MB, cached in `~/.cargo/git/`), and about 370 crates from crates.io, whose versions the committed [Cargo.lock](Cargo.lock) pins. To build a single binary, run `make build config=pisces-l2l3-acl update_pattern=security`.
 
 `make run` also builds when needed, but the compiler output then ends up in the run log.
 
