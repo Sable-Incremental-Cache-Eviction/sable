@@ -1,6 +1,6 @@
 ---
 name: sable-run-experiments
-description: Build and run Sable experiments, produce timing profiles, and read the Time-to-Update numbers out of the logs. Use when asked to run the artifact, reproduce results, benchmark a pipeline, or interpret results/ logs. Includes how far results reproduce against the archived SIGCOMM run.
+description: Build and run Sable experiments, produce timing profiles, and read the Time-to-Update numbers out of the logs. Use when asked to run the artifact, reproduce results, benchmark a pipeline, or interpret results/ logs.
 ---
 
 # Sable: running experiments
