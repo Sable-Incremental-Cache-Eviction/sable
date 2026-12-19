@@ -25,7 +25,7 @@ An **update pattern** says which rules of a pipeline are updated: how many, in w
 
 | `update_pattern` | Kind | What it is |
 |---|---|---|
-| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end scenarios | the five scenarios in the paper's end-to-end evaluation |
+| `security`, `pruning`, `recovery`, `elasticity`, `telemetry` | end-to-end evaluation | the five update scenarios of the paper's end-to-end evaluation |
 | `benchmark_2percent`, `benchmark_4percent`, `benchmark_6percent`, `benchmark_8percent`, `benchmark_10percent` | update-size benchmark | updates of 2–10% of the pipeline's rules |
 | `benchmark_cache_size_50K` | cache-size benchmark | a 10%-sized update set with 50K packets of traffic instead of 100K |
 
@@ -107,7 +107,7 @@ All `make` and `cargo` commands must run from the repository root, because the b
 
 The repository does not include the datasets. For each pipeline and update pattern, this step selects the update rules, writes the base ruleset and the update rulesets, converts them into the per-table CSVs the circuits read, and converts the traffic trace. All pipelines take about 1–2 minutes and 0.6 GB.
 
-**One pipeline** (all its patterns):
+Generating the datasets for one pipeline, for all its update patterns:
 
 ```bash
 make generate-pipebench-updates-for-sable config=pisces-l2l3-acl    # -> rulesets/updates/pisces/l2l3-acl/<pattern>/
@@ -116,13 +116,13 @@ make generate-pipebench-pipeline-for-sable config=pisces-l2l3-acl   # -> ruleset
 
 The first target writes `base_ruleset.ovs`, `add_ruleset.ovs` and `delete_ruleset.ovs` for every pattern. The second writes one CSV per table and wildcard combination, `per_table_wcs.csv` (which describes them) and `traffic.csv`; it runs `generate-pipebench-rulesets-for-sable` and `generate-pipebench-traffic-for-sable`, which can also be run separately.
 
-**All pipelines:**
+Generating the datasets for all pipelines:
 
 ```bash
 make generate-pipebench-updates-and-pipeline-for-sable-all-configs
 ```
 
-Optional, to look at the source rulesets:
+Inspecting the source rulesets (optional):
 
 ```bash
 make show-original-pipebench-rulesets pipeline=pisces/l2l3-acl table=4   # rules per table, and the rules of table 4
@@ -135,19 +135,19 @@ To start over, `make clean-generated-rulesets` deletes all generated datasets.
 
 Each `(config, update_pattern)` pair gets its own circuit, `src/circuits/<config>_<pattern>.rs`, and its own binary, `src/bin/<config>-<pattern>.rs`. The generator ([sable-generator/](sable-generator/), Jinja2 templates) reads the datasets from step 3 to shape each circuit, so step 3 must have run.
 
-**One pair:**
+Generating the circuit for a single update pattern of a pipeline:
 
 ```bash
 make sable-generate-code config=pisces-l2l3-acl update_pattern=security
 ```
 
-**One pipeline** (all its patterns):
+Generating the circuits for all update patterns of a pipeline:
 
 ```bash
 make sable-generate-code-full-configuration config=pisces-l2l3-acl
 ```
 
-**All pipelines** (60 circuits and binaries, about a minute):
+Generating the circuits for all pipelines (60 circuits and binaries, about a minute):
 
 ```bash
 make sable-generate-code-all-configs
@@ -165,11 +165,11 @@ This compiles all 60 binaries in about 3 minutes and uses 2.5 GB in `target/`. O
 
 `make run` (next steps) also builds when needed, but its compiler output would then end up in the run log, so build first.
 
-## 6. Run the end-to-end scenarios
+## 6. Run the end-to-end evaluations
 
 An experiment is two commands: `make run` loads the base ruleset and traffic, inserts the update rules, deletes them again, and saves a profile of the circuit after each step; `make sable-timing-profile` then extracts the time to update (TTU) from those profiles. A run takes a few seconds; the timing extraction takes 20–55 seconds.
 
-**One pipeline, one scenario:**
+Running a single end-to-end evaluation on a pipeline:
 
 ```bash
 make run config=pisces-l2l3-acl update_pattern=security                    # -> results/sable-pisces-l2l3-acl-security.log
@@ -178,7 +178,7 @@ make sable-timing-profile config=pisces-l2l3-acl update_pattern=security   # -> 
 
 `make run` pipes its output through `tee`, so its exit code does not show failures. A complete run log ends with `Final circuit graph profile after delete updates saved to: ...`.
 
-**One pipeline, all five scenarios:**
+Running all five end-to-end evaluations on a pipeline:
 
 ```bash
 for pattern in security pruning recovery elasticity telemetry; do
@@ -187,7 +187,7 @@ for pattern in security pruning recovery elasticity telemetry; do
 done
 ```
 
-**All pipelines, all five scenarios** (25 experiments, about 15 minutes):
+Running all five end-to-end evaluations on all pipelines (25 experiments, about 15 minutes):
 
 ```bash
 for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
@@ -200,16 +200,16 @@ done
 
 ## 7. Run the benchmarks
 
-The benchmarks run exactly like the scenarios, with the benchmark patterns.
+The benchmarks run exactly like the end-to-end evaluations, with the benchmark patterns.
 
-**One pipeline, one benchmark:**
+Running a single benchmark on a pipeline:
 
 ```bash
 make run config=pisces-l2l3-acl update_pattern=benchmark_2percent
 make sable-timing-profile config=pisces-l2l3-acl update_pattern=benchmark_2percent
 ```
 
-**One pipeline, update-size and cache-size benchmarks:**
+Running the update-size and cache-size benchmarks on a pipeline:
 
 ```bash
 for pattern in benchmark_2percent benchmark_4percent benchmark_6percent benchmark_8percent \
@@ -219,7 +219,7 @@ for pattern in benchmark_2percent benchmark_4percent benchmark_6percent benchmar
 done
 ```
 
-**All pipelines, update-size and cache-size benchmarks** (30 experiments, about 20 minutes):
+Running the update-size and cache-size benchmarks on all pipelines (30 experiments, about 20 minutes):
 
 ```bash
 for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
@@ -231,7 +231,7 @@ for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-lo
 done
 ```
 
-**Traversal benchmark** (`ovn-logical-switch` only, 5 experiments):
+Running the traversal benchmark (`ovn-logical-switch` only, 5 experiments):
 
 ```bash
 for pattern in benchmark_skipped_tables_0 benchmark_skipped_tables_1 benchmark_skipped_tables_2 \
@@ -241,7 +241,7 @@ for pattern in benchmark_skipped_tables_0 benchmark_skipped_tables_1 benchmark_s
 done
 ```
 
-**Everything in steps 6 and 7 at once:** `make run-all-sable-experiments` runs and profiles every pipeline with the five scenarios and the update-size and cache-size benchmarks (55 experiments). It does not include the traversal benchmark; run that loop separately. To redo only the timing extraction for those 55 runs: `make sable-timing-profiles-all-configs`.
+Running everything in steps 6 and 7 at once: `make run-all-sable-experiments` runs and profiles every pipeline with the five end-to-end evaluations and the update-size and cache-size benchmarks (55 experiments). It does not include the traversal benchmark; run that loop separately. To redo only the timing extraction for those 55 runs: `make sable-timing-profiles-all-configs`.
 
 ## 8. Read the results
 
