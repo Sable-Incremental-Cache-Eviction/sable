@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/sable.png" alt="Sable: Incremental Cache Eviction" width="500"/>
+  <img src="assets/sable-delta-logo.png" alt="Sable: Incremental Cache Eviction" width="360"/>
 </p>
 
 # Sable
