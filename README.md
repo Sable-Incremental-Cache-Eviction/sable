@@ -330,9 +330,8 @@ Please cite this paper when using Sable:
 @inproceedings{zulfiqar2027sable,
 title = {{Incremental Cache Eviction for Modern vSwitches}},
 author = {Zulfiqar, Annus and Pfaff, Ben and Antichi, Gianni and Shahbaz, Muhammad},
-booktitle = {Proceedings of the 24th USENIX Symposium on Networked Systems Design and Implementation},
+booktitle = {USENIX NSDI},
 year = {2027},
-publisher = {USENIX Association},
 }
 ```
 
