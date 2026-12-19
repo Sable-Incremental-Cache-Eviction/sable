@@ -328,10 +328,10 @@ Please cite this paper when using Sable:
 
 ```bibtex
 @inproceedings{zulfiqar2027sable,
-title = {{Incremental Cache Eviction for Modern vSwitches}},
-author = {Zulfiqar, Annus and Pfaff, Ben and Antichi, Gianni and Shahbaz, Muhammad},
-booktitle = {USENIX NSDI},
-year = {2027},
+    title = {{Incremental Cache Eviction for Modern vSwitches}},
+    author = {Zulfiqar, Annus and Pfaff, Ben and Antichi, Gianni and Shahbaz, Muhammad},
+    booktitle = {USENIX NSDI},
+    year = {2027},
 }
 ```
 
