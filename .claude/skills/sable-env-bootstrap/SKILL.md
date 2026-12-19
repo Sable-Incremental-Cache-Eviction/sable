@@ -1,6 +1,6 @@
 ---
 name: sable-env-bootstrap
-description: Bring up Sable end-to-end on a fresh machine or checkout - Rust, conda, datasets, build, first run. Use when nothing works yet, when setting up a new box, or when you need the correct order of setup steps.
+description: Bring up Sable end-to-end on a fresh machine or checkout - the rulesets submodule, Rust, conda, datasets, build, first run. Use when nothing works yet, when setting up a new box, or when you need the correct order of setup steps.
 ---
 
 # Sable: bootstrapping from scratch
@@ -8,6 +8,7 @@ description: Bring up Sable end-to-end on a fresh machine or checkout - Rust, co
 The setup order matters, because the pieces depend on each other:
 
 ```
+rulesets submodule ──> everything below reads rulesets/configs and rulesets/gigaflow
 Rust 1.83  ──> build (cargo fetches Feldera's DBSP, pinned by Cargo.toml + Cargo.lock)
 conda env  ──> datasets ─> circuit codegen ─> run ─> timing profile
                    ^                              (codegen reads dataset CSVs)
@@ -38,6 +39,18 @@ cd <sable>
 ```
 
 ## Steps
+
+**0. The rulesets submodule** — do this before anything else
+
+`rulesets/` is a git submodule ([rulesets](https://github.com/Sable-Incremental-Cache-Eviction/rulesets)) with the pipeline configurations
+and source rulesets. Clone with it, or fetch it into an existing checkout:
+
+```bash
+git clone --recurse-submodules https://github.com/Sable-Incremental-Cache-Eviction/sable.git
+# or, in an existing checkout:
+git submodule update --init
+ls rulesets/configs    # five pipeline configurations
+```
 
 **1. Rust** → `sable-rust-toolchain`
 
@@ -101,8 +114,8 @@ A good run ends with `Final circuit graph profile after delete updates saved to:
 
 | | |
 |---|---|
-| committed | `rulesets/gigaflow/` raw inputs (125 MB), `Cargo.lock` |
-| gitignored | the generated `*.rs` in `src/bin/` and `src/circuits/`; everything in `rulesets/updates/`, `rulesets/generated/`, `results/`, `timing-profiles/` and `pipeline-dots/` (each of these directories is kept by a tracked `.gitkeep`); `target/` |
+| committed | `Cargo.lock`; `rulesets/` as a submodule (configs and the Gigaflow inputs, 63 MB) |
+| gitignored | the generated `*.rs` in `src/bin/` and `src/circuits/`; everything in `rulesets/updates/` and `rulesets/generated/` (ignored by the submodule's own `.gitignore`), `results/`, `timing-profiles/` and `pipeline-dots/` (each of these directories is kept by a tracked `.gitkeep`); `target/` |
 
 So a fresh clone has the raw data and the code, but **none** of the derived
 datasets — step 4 is mandatory.

@@ -11,7 +11,7 @@ Run the steps below in order; each one uses the output of the previous one. Afte
 
 ## Pipelines and update patterns
 
-Sable is evaluated on five OpenFlow pipelines, built from the Gigaflow (ASPLOS'25) rulesets in `rulesets/gigaflow/`. Each has a configuration in [rulesets/configs/](rulesets/configs/), and the configuration's file name is the `config` value used by every command below:
+Sable is evaluated on five OpenFlow pipelines, built from the Gigaflow (ASPLOS'25) rulesets. The rulesets, traffic traces and pipeline configurations live in the [rulesets](https://github.com/Sable-Incremental-Cache-Eviction/rulesets) repository, which Sable includes as a git submodule at `rulesets/`. Each pipeline has a configuration in `rulesets/configs/`, and the configuration's file name is the `config` value used by every command below:
 
 | `config` | Pipeline | Tables |
 |---|---|---|
@@ -75,10 +75,18 @@ If you already have Miniconda or Anaconda, you can use it instead (`source <your
 
 ## 2. Clone the repository and set up the environment
 
-```bash
-git clone https://github.com/Sable-Incremental-Cache-Eviction/sable.git
-cd sable
+Clone Sable together with its `rulesets` submodule. Every later step reads the rulesets and configurations from `rulesets/`, so nothing works without it:
 
+```bash
+git clone --recurse-submodules https://github.com/Sable-Incremental-Cache-Eviction/sable.git
+cd sable
+```
+
+If you cloned without `--recurse-submodules`, fetch the submodule now with `git submodule update --init`.
+
+Then create the Python environment:
+
+```bash
 conda env create -f environment.yml    # creates the "sable" environment (about a minute, 0.5 GB)
 conda activate sable
 ```
@@ -86,6 +94,7 @@ conda activate sable
 Check that everything is in place:
 
 ```bash
+ls rulesets/configs               # five pipeline configurations
 cargo --version                  # cargo 1.83.0 (inside the repository)
 cargo +nightly fmt --version     # rustfmt ... -nightly
 python -c "import yaml, box, jinja2, pydot, yaspin; print('python ok')"
@@ -281,6 +290,7 @@ Cleaning up: `make clean-results` (logs), `make clean-timing-profiles`, `make cl
 | `ModuleNotFoundError` (yaml, box, jinja2, pydot) | `conda activate sable` |
 | `CondaToSNonInteractiveError` when creating the environment | see [1.3 Conda](#13-conda) |
 | `no bin target named ...` | generate the circuit (step 4), then build (step 5) |
+| `No such file or directory: .../rulesets/configs/...`, or `rulesets/` is empty | fetch the submodule: `git submodule update --init` |
 | `Failed to open .../t<N>_wc<M>.csv` or `per_table_wcs.csv` not found | generate the datasets (step 3) |
 | edition-2024 errors while building | `Cargo.lock` was deleted or regenerated: `git checkout Cargo.lock` |
 | `IndexError` in `get_sable_timing.py` | the run did not finish; rerun `make run` for that pair |
@@ -293,10 +303,10 @@ src/
   circuits/, bin/                    generated circuits and binaries (step 4; gitignored)
 sable-generator/                     circuit code generator (Python + Jinja2 templates)
 rule-generator/                      dataset generators (step 3)
-rulesets/
+rulesets/                            git submodule: the rulesets repository
   configs/                           pipeline definitions
   gigaflow/                          source rulesets and traffic (Gigaflow, ASPLOS'25)
-  updates/, generated/               generated datasets (step 3; gitignored)
+  updates/, generated/               generated datasets (step 3; gitignored in the submodule)
 get_sable_timing.py                  TTU extraction from the profiles
 show_pipeline.py                     pipeline DAG rendering
 results/, timing-profiles/, pipeline-dots/   outputs (gitignored)

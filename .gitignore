@@ -3,12 +3,6 @@
 .cursor/
 __pycache__
 
-# reference and generated rulesets
-rulesets/updates/*
-!rulesets/updates/.gitkeep
-rulesets/generated/*
-!rulesets/generated/.gitkeep
-
 timing-profiles/*
 !timing-profiles/.gitkeep
 

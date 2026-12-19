@@ -1,14 +1,18 @@
 ---
 name: sable-generate-datasets
-description: Generate the update/base rulesets, per-table CSVs and traffic traces that Sable binaries read at runtime. Use when rulesets/generated or rulesets/updates is empty, when a run fails to open a CSV, or before running any experiment on a fresh checkout. Also documents a reproducibility bug in the generators.
+description: Generate the update/base rulesets, per-table CSVs and traffic traces that Sable binaries read at runtime. Use when rulesets/generated or rulesets/updates is empty, when a run fails to open a CSV, or before running any experiment on a fresh checkout. Also documents how seeding makes the datasets deterministic.
 ---
 
 # Sable: generating datasets
 
-`rulesets/updates/` and `rulesets/generated/` are **gitignored and absent on a
-fresh checkout**. The binaries read from `rulesets/generated/`, so nothing runs
-until these are built. The raw inputs they derive from *are* committed
-(`rulesets/gigaflow/`, ~125 MB).
+`rulesets/` is a git submodule (the rulesets repository). Check it out first
+(`git submodule update --init`); its `configs/` and `gigaflow/` hold every
+input below.
+
+`rulesets/updates/` and `rulesets/generated/` are **empty on a fresh checkout**;
+the submodule's `.gitignore` excludes their contents. The binaries read from
+`rulesets/generated/`, so nothing runs until these are built. The raw inputs
+they derive from are in `rulesets/gigaflow/` (63 MB).
 
 Requires the `sable` conda env — see `sable-python-env`.
 
@@ -66,7 +70,7 @@ down to bare `priority`. Each becomes its own input handle in the circuit.
 | `cord-ofdpa` | 10 | 11 | `rulesets/generated/cord/ofdpa` |
 | `openflow-ttp-l2l3-acl` | 8 | 11 | `rulesets/generated/openflow-ttp/l2l3-acl` |
 | `antrea-ovs` | 22 | 11 | `rulesets/generated/antrea/ovs` |
-| `ovn-logical-switch` | 30 | 15 | `rulesets/generated/ovn/logical-switch` |
+| `ovn-logical-switch` | 30 | 16 | `rulesets/generated/ovn/logical-switch` |
 
 60 `(config, pattern)` datasets in total. All configs read the **low-locality**
 Gigaflow rulesets in `rulesets/gigaflow/low-locality/`.

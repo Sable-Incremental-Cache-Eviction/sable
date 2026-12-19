@@ -16,10 +16,19 @@ Detailed procedures live in `.claude/skills/`. Read the relevant one before acti
 | `sable-rust-toolchain` | installing Rust, version pinning, why 1.70 cannot work |
 | `sable-dbsp-dependency` | the pinned git dependency on Feldera's DBSP, the committed `Cargo.lock` |
 | `sable-python-env` | the `sable` conda env, Anaconda ToS gate |
-| `sable-generate-datasets` | building `rulesets/updates/` + `rulesets/generated/`, seeding and determinism |
+| `sable-generate-datasets` | building `rulesets/updates/` + `rulesets/generated/` inside the submodule, seeding and determinism |
 | `sable-generate-circuits` | regenerating `src/circuits/` + `src/bin/` from templates |
 | `sable-run-experiments` | running the artifact, timing profiles, reading TTU |
 | `no-ai-slop` | editing prose (README, docs, skills) to remove AI-writing patterns; from [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop), MIT |
+
+## First: the rulesets submodule
+
+`rulesets/` is a git submodule ([rulesets](https://github.com/Sable-Incremental-Cache-Eviction/rulesets)) holding the pipeline configurations and source rulesets. Before anything else, make sure it is checked out:
+
+```bash
+git submodule update --init        # or clone with: git clone --recurse-submodules ...
+ls rulesets/configs                # five pipeline configurations
+```
 
 ## Session preamble
 
@@ -100,9 +109,9 @@ sable-generator/    — Python code generator (Jinja2 templates → Rust)
   sable_main_gen.py     — main() function generation
 
 rule-generator/     — Python tools for processing Gigaflow rulesets into Sable CSV format
-rulesets/
+rulesets/           — git submodule (the rulesets repository)
   configs/          — YAML pipeline definitions (the source of truth)
-  gigaflow/         — raw Gigaflow ASPLOS'25 rulesets (input, committed)
+  gigaflow/         — raw Gigaflow ASPLOS'25 rulesets (input)
   generated/        — converted CSVs for rules + traffic (gitignored)
   updates/          — split update/base rulesets (gitignored)
 
